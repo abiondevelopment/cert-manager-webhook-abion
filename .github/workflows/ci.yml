@@ -55,8 +55,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
       - name: Build Docker image
-        run: make build
+        run: make build-platforms
 
       - name: Install Helm
         uses: azure/setup-helm@v5

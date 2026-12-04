@@ -8,6 +8,8 @@ IMAGE_NAME := abiondevelopment/cert-manager-webhook-abion
 GIT_TAG := $(shell git describe --tags --exact-match 2>/dev/null)
 IMAGE_VERSION := $(shell echo $(GIT_TAG) | sed 's/^v//')
 IMAGE_TAG ?= $(if $(IMAGE_VERSION),$(IMAGE_VERSION),latest)
+IMAGE_TAG_ARGS := -t "$(IMAGE_NAME):$(IMAGE_TAG)" $(if $(filter-out latest,$(IMAGE_TAG)),-t "$(IMAGE_NAME):latest")
+PLATFORMS ?= linux/amd64,linux/arm64
 
 OUT := $(shell pwd)/_out
 
@@ -16,7 +18,7 @@ ENVTEST_DIR := _test/envtest-$(ENVTEST_VERSION)-$(OS)-$(ARCH)
 
 HELM_FILES := $(shell find deploy/cert-manager-webhook-abion)
 
-.PHONY: fmt lint license tools test test-conformance build push clean rendered-manifest.yaml
+.PHONY: fmt lint license tools test test-conformance build build-platforms push clean rendered-manifest.yaml
 
 fmt:
 	go fmt ./...
@@ -53,15 +55,14 @@ $(ENVTEST_DIR)/etcd $(ENVTEST_DIR)/kube-apiserver $(ENVTEST_DIR)/kubectl: $(ENVT
 ## Docker
 
 build:
-	docker build -t "$(IMAGE_NAME):$(IMAGE_TAG)" .
-	@if [ "$(IMAGE_TAG)" != "latest" ]; then \
-		docker tag "$(IMAGE_NAME):$(IMAGE_TAG)" "$(IMAGE_NAME):latest"; \
-	fi
+	docker build $(IMAGE_TAG_ARGS) .
+
+# Requires a buildx builder supporting multi-platform
+build-platforms:
+	docker buildx build --platform "$(PLATFORMS)" $(IMAGE_TAG_ARGS) .
+
 push:
-	docker push "$(IMAGE_NAME):$(IMAGE_TAG)"
-	@if [ "$(IMAGE_TAG)" != "latest" ]; then \
-		docker push "$(IMAGE_NAME):latest"; \
-	fi
+	docker buildx build --platform "$(PLATFORMS)" $(IMAGE_TAG_ARGS) --push .
 
 clean:
 	rm -r _test $(OUT)
