@@ -207,7 +207,7 @@ Releases are created from the [GitHub releases page]:
 4. Make sure **Set as the latest release** is checked and click **Publish release**.
 
 Publishing the release triggers the release workflows (pushing a tag alone does not):
-- the Docker image is pushed to [Docker Hub] with the version and `latest` tags
+- the Docker image is pushed to [Docker Hub] with the version and `latest` tags, for `linux/amd64` and `linux/arm64`
 - the Helm chart package is attached to the release and published to the Helm repository, which shows up on [Artifact Hub]
 
 The Docker image and the Helm chart (`version` and `appVersion` in
