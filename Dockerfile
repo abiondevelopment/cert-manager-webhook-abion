@@ -21,7 +21,7 @@ COPY . .
 
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o webhook -ldflags '-w -extldflags "-static"' .
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 COPY --from=build /workspace/webhook /usr/local/bin/webhook
 
